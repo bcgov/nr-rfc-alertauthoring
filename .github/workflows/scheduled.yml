@@ -97,7 +97,7 @@ jobs:
           [ -z "${RELEASES}" ]|| for r in ${RELEASES[@]}; do
 
             # Get last update and convert the date
-            UPDATED=$(date "+%s" -d <<< echo $(helm status $r -o json | jq -r .info.last_deployed))
+            UPDATED=$(date "+%s" -d <<< echo "$(helm status "$r" -o json | jq -r .info.last_deployed)")
 
             # Compare to cutoff and delete as necessary
             if [[ ${UPDATED} < ${BEFORE} ]]; then
