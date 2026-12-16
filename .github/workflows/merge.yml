@@ -33,54 +33,18 @@ jobs:
         id: pr
         uses: bcgov-nr/action-get-pr@v0.0.1
 
-  # https://github.com/bcgov-nr/action-deployer-openshift
   deploy-test:
     name: Deploy (test)
-    uses: bcgov/quickstart-openshift-helpers/.github/workflows/.deployer.yml@v0.4.0
+    needs: [vars]
+    uses: ./.github/workflows/.deployer.yml
     secrets:
       oc_namespace: ${{ secrets.OC_NAMESPACE }}
       oc_token: ${{ secrets.OC_TOKEN }}
     with:
       environment: test
+      tag: ${{ inputs.pr_no || needs.vars.outputs.pr }}
       directory: charts/alert_author
       params: |
         --set-string global.oidc_wellknown='${{ vars.OIDC_WELLKNOWN }}' \
         --set-string global.oidc_client_id='${{ vars.OIDC_CLIENT_ID }}' \
         --set-string global.oidc_required_roles='${{ vars.OIDC_REQUIRED_ROLES }}' \
-
-
-      
-  # --- not going to prod yet, uncomment once get to mvp
-  # deploy-prod:
-  #   name: Deploy (prod)
-  #   needs: [deploy-test, vars]
-  #   uses: bcgov/quickstart-openshift-helpers/.github/workflows/.deployer.yml@v0.4.0
-  #   secrets:
-  #     oc_namespace: ${{ secrets.OC_NAMESPACE }}
-  #     oc_token: ${{ secrets.OC_TOKEN }}
-  #   with:
-  #     environment: prod
-  #     params:
-  #       --set backend.deploymentStrategy=RollingUpdate
-  #       --set frontend.deploymentStrategy=RollingUpdate
-  #       --set global.autoscaling=true
-  #       --set frontend.pdb.enabled=true
-  #       --set backend.pdb.enabled=true
-  
-  # promote:
-  #   name: Promote Images
-  #   needs: [deploy-prod, vars]
-  #   runs-on: ubuntu-22.04
-  #   permissions:
-  #     packages: write
-  #   strategy:
-  #     matrix:
-  #       package: [alembicmigrations, backend, frontend]
-  #   timeout-minutes: 1
-  #   steps:
-  #     - uses: shrink/actions-docker-registry-tag@v4
-  #       with:
-  #         registry: ghcr.io
-  #         repository: ${{ github.repository }}/${{ matrix.package }}
-  #         target: ${{ needs.vars.outputs.pr }}
-  #         tags: prod
