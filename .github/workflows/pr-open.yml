@@ -70,7 +70,7 @@ jobs:
           else
             # Merge group event
             asg=true
-            env=test
+            env="test"
             tag=$(echo ${{ github.event.merge_group.head_ref }} | grep -Eo "queue/main/pr-[0-9]+" | cut -d '-' -f2)
           fi
 
@@ -79,9 +79,11 @@ jobs:
           echo -e "\tEnvironment: ${env}"
           echo -e "\tTag (PR no): ${tag}"
 
-          echo "asg=${asg}" >> $GITHUB_OUTPUT
-          echo "env=${env}" >> $GITHUB_OUTPUT
-          echo "tag=${tag}" >> $GITHUB_OUTPUT
+          {
+            echo "asg=${asg}"
+            echo "env=${env}"
+            echo "tag=${tag}"
+          } >> "$GITHUB_OUTPUT"
 
   # https://github.com/bcgov-nr/action-builder-ghcr
   builds:
