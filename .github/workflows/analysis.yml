@@ -21,25 +21,17 @@ jobs:
     strategy:
       matrix:
         language: [python]
-        include:
-          - language: "python"
     steps:
       - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v2
+      - uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
 
       - name: Autobuild
-        if: ${{ ! matrix.build }}
-        uses: github/codeql-action/autobuild@v2
-
-      - name: Build
-        if: ${{ matrix.build }}
-        run: ${{ matrix.build }}
-        working-directory: ${{ matrix.working-directory }}
+        uses: github/codeql-action/autobuild@v4
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v2
+        uses: github/codeql-action/analyze@v4
         with:
           category: "/language:${{matrix.language}}"
 
@@ -90,12 +82,12 @@ jobs:
           - 5432:5432
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v4
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
       - name: cache poetry install
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
           path: ~/.local
           key: poetry-${{ hashFiles('**/pyproject.toml') }}
@@ -108,7 +100,7 @@ jobs:
           installer-parallel: true
 
       - id: cache-deps
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
           path: .venv
           key: pydeps-${{ hashFiles('**/poetry.lock') }}

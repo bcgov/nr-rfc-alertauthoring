@@ -91,10 +91,10 @@ jobs:
 
           # Before date, list of releases
           BEFORE=$(date +%s -d "${{ env.CUTOFF }}")
-          RELEASES=$(helm ls -aq)
+          mapfile -t RELEASES < <(helm ls -aq)
 
           # If releases, then iterate
-          [ -z "${RELEASES}" ]|| for r in ${RELEASES[@]}; do
+          [ "${#RELEASES[@]}" -eq 0 ] || for r in "${RELEASES[@]}"; do
 
             # Get last update and convert the date
             UPDATED=$(date "+%s" -d <<< echo "$(helm status "$r" -o json | jq -r .info.last_deployed)")
