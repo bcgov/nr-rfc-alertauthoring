@@ -91,18 +91,18 @@ jobs:
 
           # Before date, list of releases
           BEFORE=$(date +%s -d "${{ env.CUTOFF }}")
-          RELEASES=$(helm ls -aq)
+          mapfile -t RELEASES < <(helm ls -aq)
 
           # If releases, then iterate
-          [ -z "${RELEASES}" ]|| for r in ${RELEASES[@]}; do
+          [ "${#RELEASES[@]}" -eq 0 ] || for r in "${RELEASES[@]}"; do
 
             # Get last update and convert the date
-            UPDATED=$(date "+%s" -d <<< echo $(helm status $r -o json | jq -r .info.last_deployed))
+            UPDATED=$(date "+%s" -d <<< echo "$(helm status "$r" -o json | jq -r .info.last_deployed)")
 
             # Compare to cutoff and delete as necessary
             if [[ ${UPDATED} < ${BEFORE} ]]; then
               echo -e "\nOlder than cutoff: ${r}"
-              helm uninstall --no-hooks ${r}
+              helm uninstall --no-hooks "${r}"
             else
               echo -e "\nNewer than cutoff: ${r}"
               echo "No need to delete"
