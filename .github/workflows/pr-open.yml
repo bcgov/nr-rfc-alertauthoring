@@ -28,12 +28,13 @@ jobs:
       PREFIX: ${{ github.event.repository.name }}
     runs-on: ubuntu-22.04
     permissions:
+      contents: read
       pull-requests: write
     timeout-minutes: 1
     steps:
-      - uses: bcgov-nr/action-pr-description-add@v1.1.0
+      - uses: bcgov/actions/pr-validate@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
         with:
-          add_markdown: |
+          markdown: |
             ---
 
             Thanks for the PR!
@@ -69,7 +70,7 @@ jobs:
           else
             # Merge group event
             asg=true
-            env=test
+            env="test"
             tag=$(echo ${{ github.event.merge_group.head_ref }} | grep -Eo "queue/main/pr-[0-9]+" | cut -d '-' -f2)
           fi
 
@@ -78,9 +79,11 @@ jobs:
           echo -e "\tEnvironment: ${env}"
           echo -e "\tTag (PR no): ${tag}"
 
-          echo "asg=${asg}" >> $GITHUB_OUTPUT
-          echo "env=${env}" >> $GITHUB_OUTPUT
-          echo "tag=${tag}" >> $GITHUB_OUTPUT
+          {
+            echo "asg=${asg}"
+            echo "env=${env}"
+            echo "tag=${tag}"
+          } >> "$GITHUB_OUTPUT"
 
   # https://github.com/bcgov-nr/action-builder-ghcr
   builds:
